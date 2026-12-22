@@ -142,6 +142,11 @@ def health() -> dict:
     try:
         with urllib.request.urlopen(url, timeout=3) as r:
             body = json.loads(r.read() or b"{}")
+            # 8765 is also Lokivelli Radar's port and Radar answers 200 here. Only Surgeon counts.
+            who = body.get("service") if isinstance(body, dict) else None
+            if who != "forge-surgeon":
+                return {"service": "vantasm", "kind": "health", "status": "HOLD", "http": r.status, "endpoint": url,
+                        "detail": f"port {port} belongs to {who or 'another service'}, not forge-surgeon"}
             return {"service": "vantasm", "kind": "health", "status": "PASS", "http": r.status,
                     "endpoint": url, "server": body}
     except urllib.error.HTTPError as e:
@@ -159,8 +164,9 @@ def up(watch: bool = False, wait_s: float = 25.0) -> dict:
                 "doctor": d}
     st = status()
     if st["alive"]:
-        return {"service": "vantasm", "kind": "up", "status": "PASS", "detail": f"already running pid {st['pid']}",
-                "port": st["port"]}
+        h = health()
+        return {"service": "vantasm", "kind": "up", "status": h["status"], "detail": f"already running pid {st['pid']}",
+                "port": st["port"], "health": h}
     H = control_root()
     (H / "runtime").mkdir(parents=True, exist_ok=True)
     (H / "logs").mkdir(parents=True, exist_ok=True)
@@ -179,6 +185,12 @@ def up(watch: bool = False, wait_s: float = 25.0) -> dict:
                     "detail": f"server exited rc={proc.returncode}; see {H}/logs/server.log"}
         if _port_open("127.0.0.1", port):
             h = health()
+            if h["status"] != "PASS":
+                time.sleep(0.6)   # let a losing bind exit so the loop reports the real reason
+                if proc.poll() is None and time.time() < deadline - 1:
+                    continue
+            if proc.poll() is not None:
+                continue
             return {"service": "vantasm", "kind": "up", "status": h["status"], "pid": proc.pid,
                     "port": port, "health": h}
         time.sleep(0.4)

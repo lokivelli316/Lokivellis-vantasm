@@ -95,6 +95,7 @@ else
   exit 4
 fi
 
-curl -fsS --max-time 5 http://127.0.0.1:8765/healthz >/dev/null
-echo "PASS Surgeon restarted on 8765"
+PORT="$(cat "$H/runtime/port" 2>/dev/null || echo "${FORGE_SURGEON_PORT:-8765}")"
+curl -fsS --max-time 5 "http://127.0.0.1:$PORT/healthz" | grep -Eq '"service": *"forge-surgeon"' || { echo "HOLD config written, but port $PORT is not Surgeon"; exit 4; }
+echo "PASS Surgeon restarted on $PORT"
 echo "RESULT: PASS — Claude builder seat has bounded end-to-end repair profiles"

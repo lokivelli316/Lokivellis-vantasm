@@ -1,0 +1,16 @@
+name: Vantasm guardian
+on:
+  push:
+    paths: ["guardian/**", "surgeon/**", "scripts/**", "tests/**", "integrations/**", ".github/workflows/guardian.yml"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  faults:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd guardian && sha256sum -c SHA256SUMS
+      - run: for f in guardian/*.sh scripts/vantasm-*.sh scripts/enable-operator-mode.sh; do bash -n "$f"; done
+      - run: python3 -W ignore -m unittest tests.test_guardian -v

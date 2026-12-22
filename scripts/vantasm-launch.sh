@@ -6,9 +6,10 @@ CORE="${VANTASM_CORE_BIN:-$H/vantasm-core}"
 BRIDGE="${VANTASM_BRIDGE_BIN:-$H/vantasm-bridge-up}"
 PACK_ROOT="${VANTASM_PACK_ROOT:-$HOME/nemotron-v0451-live}"
 STAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-CANONICAL_SURGEON_PORT=8765
-export FORGE_SURGEON_PORT="$CANONICAL_SURGEON_PORT"
-SURGEON_PORT="$CANONICAL_SURGEON_PORT"
+# 8765 is Lokivelli Radar's port. Use the port the guardian proved belongs to Surgeon.
+SURGEON_PORT="${VANTASM_FEDERATION_PORT:-$(cat "$H/runtime/port" 2>/dev/null || echo 8773)}"
+export FORGE_SURGEON_PORT="$SURGEON_PORT"
+surgeon_ok(){ curl -fsS --max-time 5 "http://127.0.0.1:$SURGEON_PORT/healthz" 2>/dev/null | grep -Eq '"service": *"forge-surgeon"'; }
 RUN_DIR="${VANTASM_RUN_DIR:-$H/runtime/launch}"
 mkdir -p "$RUN_DIR"
 chmod 700 "$RUN_DIR" 2>/dev/null || true
@@ -61,7 +62,7 @@ if [ "$restart_needed" -eq 1 ]; then
     cat "$UP_LOG" 2>/dev/null || true
   fi
 else
-  if curl -fsS --max-time 5 http://127.0.0.1:$SURGEON_PORT/healthz >/dev/null 2>&1; then
+  if surgeon_ok; then
     control_ok=1; ok "Surgeon already healthy"
   elif "$CORE" up >"$UP_LOG" 2>&1; then
     control_ok=1; ok "Surgeon started"
@@ -118,7 +119,7 @@ probe_tcp(){
   if (echo >/dev/tcp/127.0.0.1/"$port") >/dev/null 2>&1; then ok "$name listening on 127.0.0.1:$port"; else bad "$name not listening on 127.0.0.1:$port"; fi
 }
 
-probe_http "Vantasm" "http://127.0.0.1:$SURGEON_PORT/healthz"
+if surgeon_ok; then ok "Vantasm identified on $SURGEON_PORT"; else bad "Vantasm not identified on $SURGEON_PORT"; fi
 
 if curl -fsS --max-time 8 http://127.0.0.1:8788/health >/dev/null 2>&1 ||    curl -fsS --max-time 8 http://127.0.0.1:8788/ready >/dev/null 2>&1; then
   ok "LokivelliSpeech answering on 8788"

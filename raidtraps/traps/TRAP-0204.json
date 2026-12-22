@@ -1,0 +1,43 @@
+{
+ "trap_id": "TRAP-0204",
+ "title": "Bridge holds the previous tunnel address",
+ "type": "state_persistence",
+ "bug_family": "Bridge holds the previous tunnel address",
+ "root_cause": "GitHub raw content is cached for about five minutes; one early check looks like a failed repair",
+ "affected_components": [
+  "vercel bridge discovery fetch"
+ ],
+ "severity": "high",
+ "impact": "AI access to the phone lost or falsely reported",
+ "origin": "December 2026 Vantasm incident",
+ "reproduction": "test_bridge_cache_waits",
+ "expected": "Only a proven Surgeon counts",
+ "observed": "503 then 200 with no change",
+ "evidence": [
+  "tests/test_guardian.py"
+ ],
+ "source_locations": [
+  "vercel bridge discovery fetch"
+ ],
+ "shared_mechanism": "GitHub raw content is cached for about five minutes; one early check looks like a failed repair",
+ "likely_sibling_locations": [],
+ "bug_hop_search_history": [],
+ "fix_history": [
+  "guardian 1.0.0"
+ ],
+ "original_failure_retest": "pass (host)",
+ "neighbor_retest": "pass (host)",
+ "regression_added": [
+  "test_bridge_cache_waits"
+ ],
+ "false_positive_history": [],
+ "last_verified_version": "guardian 1.0.0",
+ "run_ids": [
+  "RS-20261222-GUARDIAN"
+ ],
+ "provenance": "INFERRED",
+ "created_at": "2026-12-22T21:00:00Z",
+ "updated_at": "2026-12-22T21:00:00Z",
+ "uncertainty": "Live phone not yet observed",
+ "state": "ACTIVE"
+}

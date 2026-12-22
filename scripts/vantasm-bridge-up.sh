@@ -2,6 +2,9 @@
 set -euo pipefail
 
 H="${FORGE_SURGEON_HOME:-$HOME/.forge-surgeon}"
+# The guardian verifies identity and an authenticated tool call before publishing.
+if [ -f "$H/guardian/vantasm_guardian.py" ]; then exec python3 "$H/guardian/vantasm_guardian.py" bridge-up; fi
+is_surgeon(){ curl -fsS --max-time 20 "$1/healthz" 2>/dev/null | grep -Eq '"service": *"forge-surgeon"'; }
 BRIDGE_URL="${VANTASM_BRIDGE_URL:-https://vantasm-bridge.vercel.app}"
 PAGES_REPO="${VANTASM_PAGES_REPO:-https://github.com/lokivelli316/EARLYWINE-PRESIDENTIAL-BLUEPRINT.git}"
 PUBLISH_DIR="${VANTASM_PUBLISH_DIR:-$HOME/.local/share/vantasm/pages-publisher}"
@@ -27,7 +30,7 @@ if [ -z "$url" ]; then
 fi
 [ -n "$url" ] || { echo "HOLD: Vantasm started but no current trycloudflare URL could be discovered."; exit 4; }
 
-if ! curl -fsS --max-time 20 "$url/healthz" >/dev/null; then
+if ! is_surgeon "$url"; then
   echo "WARN: discovered tunnel failed /healthz; recycling stale Quick Tunnel once."
 
   SURGEON_PORT="${FORGE_SURGEON_PORT:-8765}"
@@ -73,7 +76,7 @@ if ! curl -fsS --max-time 20 "$url/healthz" >/dev/null; then
   : >"$PROBE_BODY"
   for _ in $(seq 1 30); do
     PROBE_CODE="$(curl -sS --max-time 20 -o "$PROBE_BODY" -w '%{http_code}' "$url/healthz" 2>/dev/null || true)"
-    if [ "$PROBE_CODE" = "200" ]; then
+    if [ "$PROBE_CODE" = "200" ] && grep -Eq '"service": *"forge-surgeon"' "$PROBE_BODY"; then
       ok=1
       break
     fi

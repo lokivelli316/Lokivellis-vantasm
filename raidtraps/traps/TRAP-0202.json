@@ -1,0 +1,44 @@
+{
+ "trap_id": "TRAP-0202",
+ "title": "Truncated tool preview committed as source",
+ "type": "validation_input",
+ "bug_family": "Truncated tool preview committed as source",
+ "root_cause": "A 2,000-character base64 preview ending in the word 'truncate' was decoded and committed as bridge.js",
+ "affected_components": [
+  "integrations/vercel-oauth-bridge/api/bridge.js"
+ ],
+ "severity": "critical",
+ "impact": "AI access to the phone lost or falsely reported",
+ "origin": "December 2026 Vantasm incident",
+ "reproduction": "test_both_corrupt_bridges_rejected, test_no_new_corrupt_bridge_can_be_committed",
+ "expected": "Only a proven Surgeon counts",
+ "observed": "1,510 bytes; first 1,500 valid, then decoded marker",
+ "evidence": [
+  "tests/test_guardian.py"
+ ],
+ "source_locations": [
+  "integrations/vercel-oauth-bridge/api/bridge.js"
+ ],
+ "shared_mechanism": "A 2,000-character base64 preview ending in the word 'truncate' was decoded and committed as bridge.js",
+ "likely_sibling_locations": [],
+ "bug_hop_search_history": [],
+ "fix_history": [
+  "guardian 1.0.0"
+ ],
+ "original_failure_retest": "pass (host)",
+ "neighbor_retest": "pass (host)",
+ "regression_added": [
+  "test_both_corrupt_bridges_rejected",
+  "test_no_new_corrupt_bridge_can_be_committed"
+ ],
+ "false_positive_history": [],
+ "last_verified_version": "guardian 1.0.0",
+ "run_ids": [
+  "RS-20261222-GUARDIAN"
+ ],
+ "provenance": "DETERMINISTICALLY_VERIFIED",
+ "created_at": "2026-12-22T21:00:00Z",
+ "updated_at": "2026-12-22T21:00:00Z",
+ "uncertainty": "Live phone not yet observed",
+ "state": "ACTIVE"
+}

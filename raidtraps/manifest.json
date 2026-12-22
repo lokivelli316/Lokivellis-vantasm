@@ -1,0 +1,34 @@
+{
+ "traps": [
+  {
+   "trap_id": "TRAP-0201",
+   "title": "Another service answers Surgeon's health check",
+   "state": "ACTIVE"
+  },
+  {
+   "trap_id": "TRAP-0202",
+   "title": "Truncated tool preview committed as source",
+   "state": "ACTIVE"
+  },
+  {
+   "trap_id": "TRAP-0203",
+   "title": "Healthy tunnel thrown away while DNS spreads",
+   "state": "ACTIVE"
+  },
+  {
+   "trap_id": "TRAP-0204",
+   "title": "Bridge holds the previous tunnel address",
+   "state": "ACTIVE"
+  },
+  {
+   "trap_id": "TRAP-0205",
+   "title": "Released source cannot start Surgeon",
+   "state": "ACTIVE"
+  },
+  {
+   "trap_id": "TRAP-0206",
+   "title": "Dead process reported as running",
+   "state": "ACTIVE"
+  }
+ ]
+}

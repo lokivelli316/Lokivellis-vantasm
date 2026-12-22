@@ -1,0 +1,44 @@
+{
+ "trap_id": "TRAP-0206",
+ "title": "Dead process reported as running",
+ "type": "state_persistence",
+ "bug_family": "Dead process reported as running",
+ "root_cause": "The new process lost the bind (Errno 98) and exited while the health check read the other service",
+ "affected_components": [
+  "surgeon/doctor.py"
+ ],
+ "severity": "critical",
+ "impact": "AI access to the phone lost or falsely reported",
+ "origin": "December 2026 Vantasm incident",
+ "reproduction": "test_dead_backend, test_stale_pid",
+ "expected": "Only a proven Surgeon counts",
+ "observed": "up: PASS with a dead pid",
+ "evidence": [
+  "tests/test_guardian.py"
+ ],
+ "source_locations": [
+  "surgeon/doctor.py"
+ ],
+ "shared_mechanism": "The new process lost the bind (Errno 98) and exited while the health check read the other service",
+ "likely_sibling_locations": [],
+ "bug_hop_search_history": [],
+ "fix_history": [
+  "guardian 1.0.0"
+ ],
+ "original_failure_retest": "pass (host)",
+ "neighbor_retest": "pass (host)",
+ "regression_added": [
+  "test_dead_backend",
+  "test_stale_pid"
+ ],
+ "false_positive_history": [],
+ "last_verified_version": "guardian 1.0.0",
+ "run_ids": [
+  "RS-20261222-GUARDIAN"
+ ],
+ "provenance": "DETERMINISTICALLY_VERIFIED",
+ "created_at": "2026-12-22T21:00:00Z",
+ "updated_at": "2026-12-22T21:00:00Z",
+ "uncertainty": "Live phone not yet observed",
+ "state": "ACTIVE"
+}
